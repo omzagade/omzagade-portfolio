@@ -1,0 +1,230 @@
+@import "tailwindcss";
+
+/* ───────────── Design tokens ───────────── */
+@theme {
+  --color-ink: #05060a;
+  --color-coal: #0a0c11;
+  --color-graphite: #12151b;
+  --color-steel: #232831;
+  --color-silver: #c7ccd4;
+  --color-mist: #8b929e;
+  --color-snow: #f3f5f8;
+  --color-volt: #3d7bff;
+  --color-volt-soft: #7ea6ff;
+
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+
+  --ease-cine: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ───────────── Base ───────────── */
+@layer base {
+  html {
+    background: var(--color-ink);
+    color-scheme: dark;
+  }
+  body {
+    background: var(--color-ink);
+    color: var(--color-silver);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+  ::selection {
+    background: var(--color-volt);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-volt-soft);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-variation-settings: "wdth" 92;
+  }
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* ───────────── Utilities ───────────── */
+@utility glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 36px 36px;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 25%, transparent 72%);
+  mask-image: radial-gradient(ellipse at center, #000 25%, transparent 72%);
+}
+
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  background: var(--color-snow);
+  color: var(--color-ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: top 0.25s var(--ease-cine);
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Film grain */
+.grain {
+  position: fixed;
+  inset: -50%;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0.075;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: grain-shift 1.2s steps(6) infinite;
+}
+@keyframes grain-shift {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -1%); }
+  80% { transform: translate(3%, 3%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* Spotlight card: light follows the pointer */
+.spot {
+  position: relative;
+  isolation: isolate;
+}
+.spot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-cine);
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(94, 140, 255, 0.16), transparent 62%);
+}
+.spot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-cine);
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(160, 190, 255, 0.6), transparent 65%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.spot:hover::before,
+.spot:hover::after,
+.spot:focus-within::before,
+.spot:focus-within::after {
+  opacity: 1;
+}
+
+/* Workflow diagram */
+.flow {
+  stroke-dasharray: 3 7;
+  animation: flow 1.1s linear infinite;
+}
+@keyframes flow {
+  to { stroke-dashoffset: -20; }
+}
+.blink {
+  animation: blink 2.4s ease-in-out infinite;
+}
+@keyframes blink {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+
+/* Skill icon animations (run while the card is hovered or focused) */
+.spot:hover [data-anim="nudge"],
+.spot:focus-within [data-anim="nudge"] { animation: nudge 0.9s var(--ease-cine); }
+.spot:hover [data-anim="bob"],
+.spot:focus-within [data-anim="bob"] { animation: bob 0.9s var(--ease-cine); }
+.spot:hover [data-anim="grow"],
+.spot:focus-within [data-anim="grow"] { animation: grow 0.9s var(--ease-cine); }
+.spot:hover [data-anim="spark"],
+.spot:focus-within [data-anim="spark"] { animation: spark 1s var(--ease-cine); }
+.spot:hover [data-anim="think"],
+.spot:focus-within [data-anim="think"] { animation: think 1.2s ease-in-out; }
+.spot:hover [data-anim="spin"],
+.spot:focus-within [data-anim="spin"] { animation: spin-once 1.1s var(--ease-cine); }
+.spot:hover [data-anim="plug"],
+.spot:focus-within [data-anim="plug"] { animation: plug 0.9s var(--ease-cine); }
+.spot:hover [data-anim="wobble"],
+.spot:focus-within [data-anim="wobble"] { animation: wobble 0.9s var(--ease-cine); }
+
+@keyframes nudge { 0%,100% { transform: translateX(0); } 35% { transform: translateX(-4px); } 70% { transform: translateX(4px); } }
+@keyframes bob { 0%,100% { transform: translateY(0); } 40% { transform: translateY(-5px); } 70% { transform: translateY(2px); } }
+@keyframes grow { 0%,100% { transform: scale(1); } 45% { transform: scale(1.22); } }
+@keyframes spark { 0% { transform: rotate(0) scale(1); } 50% { transform: rotate(40deg) scale(1.25); } 100% { transform: rotate(0) scale(1); } }
+@keyframes think { 0%,100% { transform: scale(1); } 25% { transform: scale(1.14); } 50% { transform: scale(0.96); } 75% { transform: scale(1.1); } }
+@keyframes spin-once { to { transform: rotate(360deg); } }
+@keyframes plug { 0%,100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
+@keyframes wobble { 0%,100% { transform: rotate(0); } 30% { transform: rotate(-9deg); } 65% { transform: rotate(7deg); } }
+
+/* Scroll cue */
+.cue-dot {
+  animation: cue 2.2s var(--ease-cine) infinite;
+}
+@keyframes cue {
+  0% { transform: translateY(-100%); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(260%); opacity: 0; }
+}
+
+/* Timeline node */
+.tl-node .tl-dot {
+  transition: background 0.6s var(--ease-cine), box-shadow 0.6s var(--ease-cine), transform 0.6s var(--ease-cine);
+}
+.tl-node.is-active .tl-dot {
+  background: var(--color-volt);
+  box-shadow: 0 0 0 6px rgba(61, 123, 255, 0.18), 0 0 28px rgba(61, 123, 255, 0.7);
+  transform: scale(1.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .grain {
+    animation: none;
+  }
+}
